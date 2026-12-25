@@ -24,6 +24,6 @@
 pyculiar — Anomaly detection for time series using S-H-ESD.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from pyculiar.detect_ts import detect_ts as detect_ts

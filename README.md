@@ -37,6 +37,10 @@ The main entry point is `detect_ts`, which expects a two-column Pandas DataFrame
 numeric values. Timestamps may be Unix seconds (int64/float64) or a `datetime64` column
 (naive values are treated as UTC, tz-aware values are converted to UTC); strings are rejected.
 Output timestamps are always Unix seconds.
+Infinite observations (`inf`/`-inf`) raise `ValueError`; remove or replace them before detection.
+With the default `inplace=True`, input timestamps are converted to UTC datetimes;
+original column names are restored even on early returns or detection errors.
+Use `inplace=False` to process a copy.
 
 ```python
 from pyculiar import detect_ts
@@ -59,6 +63,7 @@ Parameters:
 - `e_value`: Include expected values in output (bool)
 - `return_details`: Add `direction` (`pos`/`neg`, sign of the tested residual) and `residual` (observation - seasonal - median, the value ESD tested) columns (bool, default False)
 - `fill_missing`: `None` (default) raises `ValueError` on NaNs between valid observations; `'linear'` interpolates them before decomposition. Leading/trailing NaNs are always dropped, and interpolated timestamps are never reported as anomalies
+- `gap_policy`: Empty time bins after resampling are dropped by default (`None`); `'error'` raises `ValueError` naming the first gap, and `'interpolate'` fills the regular grid linearly. Filled bins are never reported as anomalies. Detections match original rows by their floored bin, preserving non-aligned timestamps
 - `only_last`: Optional positive `pd.Timedelta`. Detection still runs over the full history; only anomalies with timestamps strictly after `latest_input_timestamp - only_last` are returned (anchored to the newest input row, not the wall clock)
 - `longterm`: Enable piecewise processing for series > 1 month (bool)
 
