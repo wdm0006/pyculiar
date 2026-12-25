@@ -7,16 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 ### Added
 
 - `detect_ts(only_last=pd.Timedelta(...))` reports only anomalies newer than
   `latest_input_timestamp - only_last` while detection still uses the full
-  history. Default `None` is unchanged (#23).
+  history. Default `None` is unchanged (#32).
+- Choose how absent time bins are handled with `gap_policy="error"` or
+  `gap_policy="interpolate"` in `detect_ts` and `detect_anoms`. The default
+  still drops empty bins; interpolated bins are never reported as anomalies (#29).
+- Install plotting dependencies with `pyculiar[examples]`; example scripts now
+  locate their data when run from any directory (#30).
+
+### Fixed
+
+- Return original observations for detections whose timestamps are not aligned
+  to the selected granularity, matching them by their floored time bin (#29).
+- Restore caller column names on every exit from `detect_ts`, including
+  insufficient-context returns and downstream exceptions. With `inplace=True`,
+  timestamps still remain converted to UTC datetimes (#31).
 
 ### Changed
 
 - `detect_ts` now raises `ValueError` for `inf`/`-inf` observations instead of
-  silently returning no anomalies (#27). NaN handling is unchanged.
+  silently returning no anomalies (#28). **Migration:** remove or replace
+  infinite observations before detection. NaN handling is unchanged.
 
 ## [0.3.0] - 2026-10-25
 
@@ -129,3 +145,4 @@ the license both changed**, so read the migration notes below before upgrading.
 [0.2.0]: https://github.com/wdm0006/pyculiar/releases/tag/v0.2.0
 
 [0.3.0]: https://github.com/wdm0006/pyculiar/compare/v0.2.1...v0.3.0
+[0.4.0]: https://github.com/wdm0006/pyculiar/compare/v0.3.0...v0.4.0
